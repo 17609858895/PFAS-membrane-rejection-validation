@@ -28,7 +28,7 @@ import pandas as pd
 from sklearn.model_selection import GroupKFold, GroupShuffleSplit, train_test_split
 import sklearn
 import xgboost
-import audit_internal_high_accuracy_claim as audit
+import aft_candidates_row_tuning as audit
 import generate_pfas_paper_figures as core
 
 

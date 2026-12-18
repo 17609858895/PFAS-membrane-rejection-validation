@@ -1115,7 +1115,7 @@ def model_ladder(df: pd.DataFrame, X: np.ndarray):
             for label, pred in predictions.items()
         ]
     )
-    aft_resid = y - predictions["Censor-aware AFT"]
+    aft_resid = predictions["Censor-aware AFT"] - y  # predicted minus observed
     exact = ~c
     study_means = (
         pd.DataFrame({"study": groups[exact], "residual": aft_resid[exact]})
@@ -2019,7 +2019,7 @@ def draw_figures(
             ax=ax,
         )
         clean_axis(ax,"Censoring treatment","Study-blocked RMSE (pp)")
-        ax.set_xticklabels(["Bound as exact","Exact only","AFT"],rotation=12,ha="center")
+        ax.set_xticklabels(["As exact","Excluded","AFT"],rotation=0,ha="center")
         numeric_ticks(ax,x=False,n=5)
     def f3b(ax):
         bins=pd.qcut(y[exact],q=6,duplicates="drop")
@@ -2035,15 +2035,16 @@ def draw_figures(
         vals=study_means["mean_residual"]*100
         ax.hist(vals,bins=16,color=TEAL,edgecolor=INK,linewidth=0.8)
         ax.axvline(0,color=MUTED,linestyle="--",linewidth=1.3)
-        clean_axis(ax,"Study mean residual (pp)","Number of studies")
-        add_metric_box(ax, [f"Residual ICC ≈ {residual_icc:.2f}", "Diagnostic only"], loc=(0.04, 0.96))
+        clean_axis(ax,"Study mean residual,\npredicted − observed (pp)","Number of studies")
+        add_metric_box(ax, [f"Residual ICC ≈ {residual_icc:.2f}"], loc=(0.97, 0.97), ha="right")
+        ax.set_ylim(0,13);ax.set_yticks([0,4,8,12])
     def f3d(ax):
         sub=study_means.assign(abs_res=lambda x:x.mean_residual.abs()).nlargest(14,"abs_res").sort_values("mean_residual")
         ax.scatter(sub["mean_residual"]*100,np.arange(len(sub)),s=45,c=np.where(sub.mean_residual>0,CORAL,BLUE),edgecolor=INK,linewidth=0.6)
         ax.hlines(np.arange(len(sub)),0,sub["mean_residual"]*100,color=MUTED,linewidth=1)
         ax.set_yticks(np.arange(len(sub)), [compact_study_label(s) for s in sub.study])
         ax.axvline(0,color=INK,linewidth=1)
-        clean_axis(ax,"Mean residual (pp)",None,tick_size=10.8,label_size=14.5)
+        clean_axis(ax,"Mean residual, predicted − observed (pp)",None,tick_size=10.8,label_size=14.5)
     def f3e(ax):
         methods=method_order
         vals=[ladder_summary.set_index("method").loc[m,"bound_violation"]*100 for m in methods]
@@ -2053,7 +2054,7 @@ def draw_figures(
         clean_axis(ax,None,"Lower-bound violation (%)")
         ax.set_xticks(x,["As exact","Excluded","AFT"],rotation=0,ha="center")
     panels=[f3a,f3b,f3c,f3d,f3e]
-    fig=plt.figure(figsize=(13.4,7.4)); gs=fig.add_gridspec(2,3,hspace=.52,wspace=.55)
+    fig=plt.figure(figsize=(13.4,7.4)); gs=fig.add_gridspec(2,3,hspace=.60,wspace=.55)
     axes=[fig.add_subplot(gs[0,0]),fig.add_subplot(gs[0,1]),fig.add_subplot(gs[0,2]),fig.add_subplot(gs[1,:2]),fig.add_subplot(gs[1,2])]
     for drawer,ax in zip(panels,axes):drawer(ax)
     handles, labels = axes[1].get_legend_handles_labels()
@@ -2203,7 +2204,7 @@ def draw_figures(
         matrix=pd.crosstab(df.feed_group,pd.Series(out,index=df.index,name="Outside AD"),normalize="index")
         vals=matrix.get(True,pd.Series(0,index=matrix.index))*100
         feed_colors={"Pure water":BLUE,"Real water":GREEN,"Synthetic":CORAL,"Synthetic water":CORAL,"Unreported":MUTED}
-        feed_labels={"Pure water":"Pure\nwater","Real water":"Real\nwater","Synthetic":"Synthetic","Synthetic water":"Synthetic","Unreported":"Unreported"}
+        feed_labels={"Pure water":"Pure\nwater","Real water":"Real\nwater","Synthetic":"Synthetic\nwater","Synthetic water":"Synthetic\nwater","Unreported":"Not\nreported"}
         x=np.arange(len(vals))
         bars=ax.bar(x,vals.values,color=[feed_colors.get(str(v),MUTED) for v in vals.index],edgecolor=INK,linewidth=.8)
         for bar,value in zip(bars,vals.values):
@@ -2216,20 +2217,22 @@ def draw_figures(
                 fontsize=11.3,
                 fontweight="normal",
             )
-        clean_axis(ax,None,"Rows outside distance AD (%)")
-        ax._publication_tick_pad = 0.5
-        ax._publication_ylabel_pad = -2.0
-        ax._publication_ylabel_gap_pt = 4.0
+        clean_axis(ax,None,"Rows outside domain (%)")
         ax.set_xticks(x,[feed_labels.get(str(v),str(v)) for v in vals.index],rotation=0,ha="center")
         ax.set_ylim(0, max(5, float(vals.max())*1.22))
-    panels=[f5a,f5b,f5c,f5d,f5e]
-    fig=plt.figure(figsize=(12.2,7.1));gs=fig.add_gridspec(2,3,hspace=.44,wspace=.40)
-    axes=[fig.add_subplot(gs[0,0]),fig.add_subplot(gs[0,1]),fig.add_subplot(gs[0,2]),fig.add_subplot(gs[1,:2]),fig.add_subplot(gs[1,2])]
+    # Panels a and b enter main-text Fig. 5, drawn with the local-calibration curve in
+    # draw_transfer_sensitivity_figures.py; their source values are saved here.
+    valid_ad=exact & np.isfinite(dnorm)
+    TABLE_ROOT.mkdir(parents=True,exist_ok=True)
+    pd.DataFrame({"study":df["ref_id"].astype(str).to_numpy()[valid_ad],"relative_distance":dnorm[valid_ad],"absolute_error_pp":study_error[valid_ad]*100}).to_csv(TABLE_ROOT/"applicability_distance_error_exact_rows.csv",index=False,encoding="utf-8-sig")
+    panels=[f5c,f5d,f5e]
+    fig=plt.figure(figsize=(14.6,4.3));gs=fig.add_gridspec(1,3,wspace=.46,width_ratios=[1.0,1.35,1.0])
+    axes=[fig.add_subplot(gs[0,i]) for i in range(3)]
     for drawer,ax in zip(panels,axes):drawer(ax)
-    save_publication_figure(fig,FIG_ROOT/"Fig05_Applicability_domain_and_reject_option","Fig05_Applicability_domain_and_reject_option",panels,[(6.3,5)]*3+[(9,5.5),(6.3,5)], combined_axes=axes)
+    save_publication_figure(fig,FIG_ROOT/"Supplementary"/"FigS09_Subgroup_Error_Diagnostics","FigS09_subgroup_error_diagnostics",panels,[(6.3,5),(9,5.5),(6.3,5)], combined_axes=axes)
 
     # Figure 6
-    failure=df.assign(abs_error=study_error*100).pivot_table(index="chain_group",columns="feed_group",values="abs_error",aggfunc="mean",observed=True)
+    failure=df.assign(abs_error=study_error*100).loc[exact].pivot_table(index="chain_group",columns="feed_group",values="abs_error",aggfunc="mean",observed=True)
     def f6a(ax):
         ax.set_facecolor("#F1F3F5")
         sns.heatmap(
@@ -2310,6 +2313,7 @@ def draw_figures(
         top=shap_summary.head(10).feature.tolist();ranks=shap_fold[top].rank(axis=1,ascending=False).T
         sns.heatmap(ranks,cmap="Blues_r",annot=True,annot_kws={"fontsize": 10.8, "fontweight": "normal"},fmt=".0f",linewidths=.6,linecolor="white",cbar_kws={"label":"Within-fold rank"},ax=ax)
         ax.set_yticklabels([COMPACT_FEATURE_LABELS[x] for x in top],rotation=0)
+        ax.set_xticklabels([str(k+1) for k in range(ranks.shape[1])],rotation=0)
         ax.set_xlabel("Study-blocked fold",fontweight="normal",fontsize=15);ax.set_ylabel("")
         ax.tick_params(bottom=True,left=True,labelsize=11.2)
         for lab in ax.get_xticklabels()+ax.get_yticklabels():lab.set_fontweight("normal")
@@ -2364,234 +2368,8 @@ def draw_figures(
     for drawer,ax in zip(panels,axes):drawer(ax)
     save_publication_figure(fig,FIG_ROOT/"Fig06_Failure_map_and_stable_associations","Fig06_Failure_map_and_stable_associations",panels,[(7,5.5),(7,6),(7,6),(10,7),(7,5.5)], combined_axes=axes)
 
-    # Figure 7
-    assoc_indexed = assoc.set_index("treatment").loc[
-        ["mon_cat_mM", "di_cat_mM", "doc_mg/L"]
-    ].reset_index()
-
-    def f7a(ax):
-        order = ["Trivalent", "DOC", "Divalent", "Monovalent"]
-        support = support_audit.set_index("treatment").reindex(order)
-        y_pos = np.arange(len(order))
-        colors = [MUTED, GOLD, BLUE, CORAL]
-        for ypos, (_, row), color in zip(y_pos, support.iterrows(), colors):
-            reporting = float(row.reporting_studies)
-            varying = float(row.within_study_varying_studies)
-            ax.hlines(ypos, varying, reporting, color="#CBD2D9", linewidth=3.0, zorder=1)
-            ax.scatter(
-                reporting,
-                ypos,
-                s=76,
-                facecolor="white",
-                edgecolor=color,
-                linewidth=2.0,
-                zorder=3,
-            )
-            ax.scatter(
-                varying,
-                ypos,
-                s=76,
-                facecolor=color,
-                edgecolor=INK,
-                linewidth=0.7,
-                zorder=4,
-            )
-            ax.text(
-                reporting + 0.9,
-                ypos,
-                f"{int(varying)}/{int(reporting)}",
-                ha="left",
-                va="center",
-                fontsize=10.8,
-                fontweight="normal",
-                color=INK,
-            )
-        ax.scatter([], [], s=64, facecolor=TEAL, edgecolor=INK, linewidth=0.7, label="Varying")
-        ax.scatter([], [], s=64, facecolor="white", edgecolor=TEAL, linewidth=2.0, label="Reporting")
-        ax.set_yticks(y_pos, order)
-        clean_axis(ax, "Number of studies", None, tick_size=11.0, label_size=14.5)
-        ax.set_xlim(0, float(support.reporting_studies.max()) + 5.5)
-        numeric_ticks(ax, y=False, n=5)
-        ax.legend(
-            loc="lower center",
-            bbox_to_anchor=(0.5, 1.0),
-            ncol=2,
-            fontsize=10.2,
-            frameon=False,
-            borderaxespad=0.0,
-        )
-
-    def f7b(ax):
-        for exposed, color, label in [
-            (False, BLUE, "Zero"),
-            (True, CORAL, "Non-zero"),
-        ]:
-            values = overlap_df.loc[overlap_df["exposed"].eq(exposed), "propensity"]
-            sns.kdeplot(
-                values,
-                ax=ax,
-                color=color,
-                fill=True,
-                alpha=0.22,
-                linewidth=2,
-                label=label,
-                warn_singular=False,
-            )
-        summary_row = overlap_summary.iloc[0]
-        ax.axvspan(
-            summary_row.common_support_low,
-            summary_row.common_support_high,
-            color=GREEN,
-            alpha=0.10,
-            label="Common support",
-        )
-        ax.axvline(summary_row.common_support_low, color=MUTED, linestyle="--", linewidth=1)
-        ax.axvline(summary_row.common_support_high, color=MUTED, linestyle="--", linewidth=1)
-        clean_axis(
-            ax,
-            "Cross-fitted P(monovalent cations > 0)",
-            "Density",
-            label_size=14.5,
-        )
-        ax.set_xlim(0, 1)
-        ax.legend(
-            loc="lower center",
-            bbox_to_anchor=(0.5, 1.0),
-            ncol=3,
-            fontsize=9.8,
-            frameon=False,
-            borderaxespad=0.0,
-        )
-        numeric_ticks(ax, n=5)
-
-    def f7c(ax):
-        y_pos = np.arange(len(assoc_indexed))
-        labels = ["Monovalent", "Divalent", "DOC"]
-        colors = [CORAL, BLUE, GOLD]
-        for i, (_, row) in enumerate(assoc_indexed.iterrows()):
-            ax.errorbar(
-                row.effect_pp_at_median,
-                i,
-                xerr=[[row.effect_pp_at_median - row.ci_low_pp], [row.ci_high_pp - row.effect_pp_at_median]],
-                fmt="o",
-                markersize=7,
-                color=colors[i],
-                markerfacecolor="white",
-                markeredgecolor=INK,
-                capsize=5,
-                linewidth=2,
-            )
-        ax.axvline(0, color=MUTED, linestyle="--", linewidth=1.2)
-        ax.set_yticks(y_pos, labels)
-        clean_axis(
-            ax,
-            "Adjusted rejection change\n(pp / within-study SD)",
-            None,
-            tick_size=10.8,
-            label_size=13.8,
-        )
-        numeric_ticks(ax, y=False, n=5)
-
-    def f7d(ax):
-        labels = ["Monovalent", "Divalent", "DOC"]
-        values = assoc_indexed["approx_e_value"].to_numpy(float)
-        limits = assoc_indexed["approx_e_value_ci_limit"].to_numpy(float)
-        y_pos = np.arange(len(labels))
-        bars = ax.barh(
-            y_pos,
-            values - 1,
-            left=1,
-            color=[CORAL, BLUE, GOLD],
-            edgecolor=INK,
-            linewidth=0.8,
-        )
-        ax.scatter(
-            limits,
-            y_pos,
-            marker="D",
-            s=45,
-            facecolor="white",
-            edgecolor=INK,
-            zorder=4,
-            label="CI-limit",
-        )
-        for bar, value in zip(bars, values):
-            ax.text(
-                value + 0.02,
-                bar.get_y() + bar.get_height() / 2,
-                f"{value:.2f}",
-                va="center",
-                fontweight="normal",
-                fontsize=11.2,
-            )
-        ax.axvline(1, color=MUTED, linestyle="--", linewidth=1.2)
-        ax.set_yticks(y_pos, labels)
-        clean_axis(ax, "Approximate E-value", None, tick_size=10.8, label_size=14.0)
-        ax.set_xlim(0.98, max(values) + 0.07)
-        numeric_ticks(ax, y=False, n=4)
-        ax.legend(
-            loc="lower center",
-            bbox_to_anchor=(0.5, 1.0),
-            fontsize=10.8,
-            frameon=False,
-            borderaxespad=0.0,
-        )
-
-    def f7e(ax):
-        order = ["Original", "Placebo treatment", "Random common cause", "80% study subset"]
-        ref = refutation_summary.set_index("test").reindex(order).reset_index()
-        y_pos = np.arange(len(ref))
-        colors = [CORAL, GOLD, GREEN, BLUE]
-        for i, row in ref.iterrows():
-            ax.errorbar(
-                row.estimate,
-                i,
-                xerr=[[row.estimate - row.ci_low], [row.ci_high - row.estimate]],
-                fmt="o",
-                color=colors[i],
-                markerfacecolor="white",
-                markeredgecolor=INK,
-                capsize=5,
-                linewidth=2,
-            )
-        ax.axvline(0, color=MUTED, linestyle="--", linewidth=1.2)
-        original_estimate = ref.loc[ref["test"].eq("Original"), "estimate"].iloc[0]
-        ax.axvline(original_estimate, color=BLUE, linestyle=":", linewidth=1.4)
-        ax.text(
-            original_estimate,
-            1.02,
-            "Original estimate",
-            transform=ax.get_xaxis_transform(),
-            ha="center",
-            va="bottom",
-            fontsize=10.8,
-            fontweight="normal",
-            color=BLUE,
-        )
-        ax.set_yticks(y_pos, ["Original", "Placebo", "Common cause", "80% subset"])
-        clean_axis(ax, "Adjusted coefficient (logit scale)", None, tick_size=10.8, label_size=14.0)
-        numeric_ticks(ax, y=False, n=5)
-
-    panels = [f7a, f7b, f7c, f7d, f7e]
-    fig = plt.figure(figsize=(14.8, 7.9))
-    gs = fig.add_gridspec(2, 4, hspace=0.52, wspace=0.54)
-    axes = [
-        fig.add_subplot(gs[0, 0:2]),
-        fig.add_subplot(gs[0, 2]),
-        fig.add_subplot(gs[0, 3]),
-        fig.add_subplot(gs[1, 0:2]),
-        fig.add_subplot(gs[1, 2:4]),
-    ]
-    for drawer, ax in zip(panels, axes):
-        drawer(ax)
-    save_publication_figure(
-        fig,
-        FIG_ROOT / "Fig07_Within_study_adjusted_associations",
-        "Fig07_Within_study_adjusted_associations",
-        panels,
-        [(7, 5.5)] * 5,
-        combined_axes=axes,
-    )
+    # The within-study association figure (Fig. S8) is drawn from the unpenalised OLS tables in
+    # draw_transfer_sensitivity_figures.py.
 
     # Figure 8
     cutoff,test_idx,temporal_pred,temporal_metrics,shift_df,comparisons=temporal
@@ -2606,7 +2384,7 @@ def draw_figures(
         test_idx_bar=np.flatnonzero(counts.index.to_numpy()>cutoff)[0]
         ax.legend(
             [bars[train_idx],bars[test_idx_bar]],
-            [f"Train ≤ {cutoff}","Time-out test"],
+            [f"Training (≤ {cutoff})",f"Temporal test ({cutoff+1}–{int(df.ref_year.max())})"],
             loc="upper left",
             bbox_to_anchor=(0.02,0.98),
             fontsize=10.8,
@@ -2620,7 +2398,7 @@ def draw_figures(
         ax.set_xlim(49,101);ax.set_ylim(49,101);numeric_ticks(ax,n=5)
         add_metric_box(
             ax,
-            [f"Train ≤ {cutoff}",f"Test {cutoff+1}–{int(df.ref_year.max())}",f"R² = {temporal_metrics['r2']:.2f}",f"RMSE = {temporal_metrics['rmse']*100:.1f} pp"],
+            [f"Train ≤ {cutoff}",f"Test {cutoff+1}–{int(df.ref_year.max())}",f"R² = {temporal_metrics['r2']:.2f}".replace("-","−"),f"RMSE = {temporal_metrics['rmse']*100:.1f} pp"],
             loc=(.04,.06),
             va="bottom",
         )
@@ -2632,30 +2410,33 @@ def draw_figures(
         for b,v in zip(bars,sub.r2):
             ax.text(
                 b.get_x()+b.get_width()/2,
-                v + (.012 if v >= 0 else .018),
-                f"{v:.2f}",
+                v + (.008 if v >= 0 else -.008),
+                f"{v:.2f}".replace("-", "−"),
                 ha="center",
-                va="bottom",
+                va="bottom" if v >= 0 else "top",
                 fontweight="normal",
                 fontsize=11.8,
             )
         clean_axis(ax,None,"R²")
-        ax.set_xticklabels(["Random","Study","Temporal"],rotation=0,ha="center")
+        ax.set_xticklabels(["Row-\nrandom","Leave-one-\nstudy-out","Publication-\nyear"],rotation=0,ha="center")
         ax.tick_params(axis="x", pad=5)
+        ax.set_ylim(-0.30,0.36)
     def f8d(ax):
         sub=shift_df.head(10).sort_values("smd")
         ax.barh([COMPACT_FEATURE_LABELS[x] for x in sub.feature],sub.smd,color=np.where(sub.smd>=0,CORAL,BLUE),edgecolor=INK,linewidth=.7)
         ax.axvline(0,color=MUTED,linewidth=1.1)
         ax.axvline(.5,color=MUTED,linestyle="--",linewidth=1.0,zorder=0)
-        clean_axis(ax,"Standardized mean shift (future − earlier)",None,tick_size=11.0,label_size=14.2)
+        clean_axis(ax,"Standardised mean shift (later − earlier)",None,tick_size=11.0,label_size=14.2)
         ax.xaxis.labelpad=9
         numeric_ticks(ax,y=False,n=5)
     def f8e(ax):
-        pivot=pd.crosstab(df.chain_group,df.feed_group).reindex(index=["C≤3","C4–5","C6–7","C≥8"],columns=["Pure water","Synthetic","Real water","Unreported"],fill_value=0)
+        chain=df.chain_group.astype(object).where(df.chain_group.notna(),"No chain\nlength")
+        pivot=pd.crosstab(chain,df.feed_group).reindex(index=["C≤3","C4–5","C6–7","C≥8","No chain\nlength"],columns=["Pure water","Synthetic","Real water","Unreported"],fill_value=0)
+        assert int(pivot.to_numpy().sum())==len(df)
         sns.heatmap(pivot,annot=True,annot_kws={"fontsize": 11.5, "fontweight": "normal"},fmt="d",cmap="Blues",linewidths=.7,linecolor="white",cbar_kws={"label":"Rows"},ax=ax)
         ax.set_xlabel("Feed matrix",fontweight="normal",fontsize=15);ax.set_ylabel("PFAS chain group",fontweight="normal",fontsize=15)
         ax.tick_params(bottom=True,left=True,labelsize=11.2)
-        ax.set_xticklabels(["Pure","Synth.","Real","Unrep."],rotation=0,ha="center")
+        ax.set_xticklabels(["Pure","Synth.","Real","Not\nreported"],rotation=0,ha="center")
         ax.tick_params(axis="x", pad=5)
         plt.setp(ax.get_yticklabels(),rotation=0)
         ax.xaxis.labelpad=9
@@ -2775,9 +2556,7 @@ def create_contact_sheet():
         ("Fig02_Disjoint_familiar_vs_unseen_study_transfer", "Fig02_Disjoint_familiar_vs_unseen_study_transfer.png"),
         ("Fig03_Censoring_and_study_heterogeneity", "Fig03_Censoring_and_study_heterogeneity.png"),
         ("Fig04_Group_calibrated_uncertainty", "Fig04_Group_calibrated_uncertainty.png"),
-        ("Fig05_Applicability_domain_and_reject_option", "Fig05_Applicability_domain_and_reject_option.png"),
         ("Fig06_Failure_map_and_stable_associations", "Fig06_Failure_map_and_stable_associations.png"),
-        ("Fig07_Within_study_adjusted_associations", "Fig07_Within_study_adjusted_associations.png"),
         ("Fig08_Publication_year_transfer_test", "Fig08_Publication_year_transfer_test.png"),
     ]
     paths=[FIG_ROOT/folder/name for folder,name in active if (FIG_ROOT/folder/name).exists()]
@@ -2844,7 +2623,7 @@ def main():
     draw_figures(raw,df,split_results,ladder_summary,ladder_folds,ladder_preds,study_means,residual_icc,interval,conformal_folds,shap_summary,shap_fold,sign_pivot,ale_curves,assoc,boot_store,placebo_store,study_slopes,overlap_df,overlap_summary,refutation_summary,support_audit,temporal)
     write_captions_and_tables(raw,df,split_results,ladder_summary,ladder_folds,study_means,residual_icc,conformal_folds,interval,shap_summary,shap_fold,sign_pivot,assoc,overlap_df,overlap_summary,refutation_summary,support_audit,temporal)
     create_contact_sheet()
-    print("Generated 8 figures, independent subfigures, tables, captions, and QA contact sheet.")
+    print("Generated main-text Figs 1, 3, 4, 6 and 7, Fig. S9, subfigures and tables.")
 
 
 if __name__=="__main__":

@@ -1,0 +1,40 @@
+{
+  "script": "07_Scripts/run_designs_tuning_diagnostics.py",
+  "seed": 20261025,
+  "sections_run": [
+    "aft",
+    "applicability",
+    "author",
+    "baselines",
+    "censoring",
+    "folds",
+    "frequency",
+    "harmonized",
+    "leakage",
+    "nested",
+    "registry",
+    "support",
+    "temporal"
+  ],
+  "section_runtime_seconds": {
+    "registry": 0.1,
+    "folds": 8.4,
+    "leakage": 1.5,
+    "harmonized": 50.4,
+    "nested": 151.6,
+    "baselines": 19.9,
+    "aft": 3.6,
+    "censoring": 9.6,
+    "applicability": 29.6,
+    "temporal": 3.3,
+    "support": 0.1,
+    "frequency": 9.3,
+    "author": 2.9
+  },
+  "total_runtime_seconds": 293.6,
+  "datasets": {
+    "P2424": 2424,
+    "A2353": 2353,
+    "U2487": 2487
+  }
+}

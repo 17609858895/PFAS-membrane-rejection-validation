@@ -1,0 +1,47 @@
+﻿study,censored_rows,scenario,target_share,exact_rows
+"Steinle-Darling & Reinhard, 2008",27,Common limit,0.05,48
+"Liu et al, 2021",26,Common limit,0.05,80
+"Safulko et al., 2023",16,Common limit,0.05,32
+"Fujioka, 2024",10,Common limit,0.05,15
+"Appleman et al, 2013",8,Common limit,0.05,8
+"Rychlewska, 2024",5,Common limit,0.05,165
+"Lipp et al, 2010",4,Common limit,0.05,13
+"Zhi et al, 2025",4,Common limit,0.05,175
+"Griffin, 2024",3,Common limit,0.05,27
+"Franke, 2019",2,Common limit,0.05,2
+"Rychlewska, 2024",128,Common limit,0.127,165
+"Liu et al, 2021",34,Common limit,0.127,80
+"Steinle-Darling & Reinhard, 2008",32,Common limit,0.127,48
+"Safulko et al., 2023",20,Common limit,0.127,32
+"Fujioka, 2024",14,Common limit,0.127,15
+"Zhi et al, 2025",9,Common limit,0.127,175
+"Appleman et al, 2013",8,Common limit,0.127,8
+"Lipp et al, 2010",8,Common limit,0.127,13
+"Griffin, 2024",5,Common limit,0.127,27
+"Jeong et al, 2024",5,Common limit,0.127,77
+"H. Hara-Yamamura, 2022",3,Common limit,0.127,6
+"Franke, 2019",2,Common limit,0.127,2
+"Safulko et al., 2023",26,Study-specific limits,0.05,32
+"Steinle-Darling & Reinhard, 2008",22,Study-specific limits,0.05,48
+"Zhi et al, 2025",17,Study-specific limits,0.05,175
+"Liu et al, 2021",13,Study-specific limits,0.05,80
+"Lipp et al, 2010",9,Study-specific limits,0.05,13
+"Appleman et al, 2013",8,Study-specific limits,0.05,8
+"Ma et al, 2024",4,Study-specific limits,0.05,76
+"Lu et al, 2025",3,Study-specific limits,0.05,134
+"Franke, 2019",2,Study-specific limits,0.05,2
+"Griffin, 2024",1,Study-specific limits,0.05,27
+"Liu et al, 2021",48,Study-specific limits,0.127,80
+"Zhi et al, 2025",41,Study-specific limits,0.127,175
+"Steinle-Darling & Reinhard, 2008",39,Study-specific limits,0.127,48
+"Lu et al, 2025",31,Study-specific limits,0.127,134
+"Safulko et al., 2023",30,Study-specific limits,0.127,32
+"Ma et al, 2024",23,Study-specific limits,0.127,76
+"Liu et al, 2023",21,Study-specific limits,0.127,59
+"Lipp et al, 2010",13,Study-specific limits,0.127,13
+"Appleman et al, 2013",8,Study-specific limits,0.127,8
+"Griffin, 2024",5,Study-specific limits,0.127,27
+"Chen et al, 2023",3,Study-specific limits,0.127,83
+"Zhi et al, 2022",3,Study-specific limits,0.127,55
+"Franke, 2019",2,Study-specific limits,0.127,2
+"Yang et al, 2024",2,Study-specific limits,0.127,4

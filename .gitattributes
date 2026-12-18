@@ -1,0 +1,2 @@
+# Store files byte for byte so that the SHA-256 values in reproducibility_manifest.csv hold in every clone and archive.
+* -text

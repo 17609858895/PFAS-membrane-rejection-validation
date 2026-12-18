@@ -4,7 +4,7 @@ Usage (from the repository root, after ``python -m pip install -r requirements-l
 
     python run_all.py                         # full run into ./reproduced/<UTC timestamp>
     python run_all.py --output-root my_run    # choose the output directory
-    python run_all.py --steps round2 records  # run selected steps only
+    python run_all.py --steps transfer records  # run selected steps only
 
 Outputs are written under ``--output-root`` (exported to the scripts as
 ``PFAS_OUTPUT_ROOT``), so curated files committed in ``03_Figures``/``04_Tables``
@@ -29,23 +29,25 @@ ROOT = Path(__file__).resolve().parent
 
 STEPS = [
     ("figures", "07_Scripts/generate_pfas_paper_figures.py",
-     "Main-text Figs 2 and 4-9 data, Table 1 (published designs), split/censoring/interval/SHAP/association tables"),
-    ("checks", "07_Scripts/run_reviewer_requested_checks.py",
-     "Prediction-time baselines (Table 2), retransformation, temporal controls, ridge/OLS sensitivity"),
+     "Figs 1, 3, 4, 6, 7 and S9; split, censoring, interval, SHAP and temporal tables"),
+    ("baselines", "07_Scripts/run_baselines_retransformation_temporal_controls.py",
+     "Prediction-time baselines, prediction summaries, temporal controls, ridge/OLS sensitivity"),
     ("supplementary", "07_Scripts/build_supplementary_evidence.py",
-     "Supplementary tables (evidence flow, study inventory, predictors, fold metrics) and Figs S1-S4"),
-    ("fixed_split", "07_Scripts/audit_disjoint_high_accuracy_claim.py",
-     "Fixed 13-study holdout with row-random configuration selection (Fig. 3 numbers)"),
-    ("fig3", "07_Scripts/generate_disjoint_transfer_fig2.py", "Fig. 3 drawing"),
-    ("robustness", "07_Scripts/run_major_revision_robustness.py",
-     "Tables S5-S12, S14: 12-candidate grouped audit, 2x2, 50 partitions, threshold, bootstrap, Webb, study-unit intervals"),
-    ("consistency", "07_Scripts/repair_reviewer_consistency_20260905.py",
-     "Table 1 SD/nRMSE, within-study concordance, paired bootstrap, interval summaries"),
+     "Evidence flow, study inventory, predictor and fold tables; Figs S1-S4"),
+    ("fixed_holdout", "07_Scripts/run_fixed_study_holdout.py",
+     "Fixed 13-study holdout with row-random configuration selection (Fig. 2 numbers)"),
+    ("fixed_holdout_figure", "07_Scripts/draw_fixed_study_holdout.py", "Fig. 2"),
+    ("partitions", "07_Scripts/run_partitions_threshold_bootstrap_intervals.py",
+     "Grouped selection, 2x2 comparison, 50 partitions, threshold, paired bootstrap, Webb intervals, study-unit intervals"),
+    ("ranking", "07_Scripts/compute_design_spread_and_within_study_ranking.py",
+     "Table 1 SD/nRMSE, within-study concordance with paired bootstrap, interval inputs; reads earlier tables, writes new files only"),
     ("author_rule", "07_Scripts/run_author_rule_sensitivity.py", "Author-rule A2353 sensitivity (Table S16)"),
-    ("round2", "07_Scripts/run_round2_revision_analyses.py",
-     "Second-round analyses (dataset registry, fold tables, leakage audit, harmonized/nested designs, baselines, diagnostics)"),
-    ("round2_figures", "07_Scripts/draw_round2_supplementary_figures.py",
-     "Figs S5-S7 (AFT diagnostics, censoring simulation, out-of-fold applicability) from saved tables"),
+    ("designs", "07_Scripts/run_designs_tuning_diagnostics.py",
+     "Dataset registry, fold tables, overlap, harmonised and nested designs, expanded baselines, AFT and applicability diagnostics"),
+    ("diagnostic_figures", "07_Scripts/draw_diagnostic_figures.py", "Figs S5-S7 from saved tables"),
+    ("transfer", "07_Scripts/run_transfer_sensitivity_analyses.py",
+     "Conditional-mean comparisons, paired ranking, study-specific limits, local calibration, boosting length, extended grid, preprints, descriptors"),
+    ("transfer_figures", "07_Scripts/draw_transfer_sensitivity_figures.py", "Figs 5 and S8 from saved tables"),
     ("records", "07_Scripts/build_reproducibility_records.py",
      "Data dictionary, environment lock, provenance table, SHA-256 manifest and verification"),
 ]

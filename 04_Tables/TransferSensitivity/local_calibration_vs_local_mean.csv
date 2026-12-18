@@ -1,0 +1,41 @@
+﻿k,model,reference,delta_rmse_pp,q025,q975
+1,AFT P50 + study offset,Mean of the k local measurements,0.3861967283436236,-1.4704002394303488,2.589031129163052
+1,AFT P50 + study offset,Training mean + shrunken local mean,2.3594324158382403,0.6077245546096733,4.290718721497248
+1,AFT P50 + shrunken study offset,Mean of the k local measurements,-2.348288735687918,-3.7362345027623243,-0.9151192824258169
+1,AFT P50 + shrunken study offset,Training mean + shrunken local mean,-0.3750530481933012,-1.3525399841156633,0.6569213382155997
+1,AFT mean + shrunken study offset,Mean of the k local measurements,-2.6112122987738324,-3.91411468826705,-1.290618975608755
+1,AFT mean + shrunken study offset,Training mean + shrunken local mean,-0.6379766112792158,-1.5218413438885297,0.24867654092906732
+1,AFT mean + study offset,Mean of the k local measurements,0.8270027889456628,-0.9747143075320982,2.8859798268736236
+1,AFT mean + study offset,Training mean + shrunken local mean,2.8002384764402795,1.1377697089504804,4.580427824597319
+2,AFT P50 + study offset,Mean of the k local measurements,0.2122473998446619,-1.4815106524556783,2.211439007170714
+2,AFT P50 + study offset,Training mean + shrunken local mean,0.8699053596566522,-0.7242661574453095,2.7096818107880534
+2,AFT P50 + shrunken study offset,Mean of the k local measurements,-1.067262845725697,-2.2449527498961173,0.2158174403251669
+2,AFT P50 + shrunken study offset,Training mean + shrunken local mean,-0.4096048859137067,-1.4219169743396238,0.6888082353097245
+2,AFT mean + shrunken study offset,Mean of the k local measurements,-1.2448028118932086,-2.408312184258765,-0.011485340911942341
+2,AFT mean + shrunken study offset,Training mean + shrunken local mean,-0.5871448520812184,-1.5552673013426475,0.4411272325344718
+2,AFT mean + study offset,Mean of the k local measurements,0.5615287000954243,-1.1143314604246832,2.515599126384384
+2,AFT mean + study offset,Training mean + shrunken local mean,1.2191866599074146,-0.34138566777364665,3.0128501529351093
+3,AFT P50 + study offset,Mean of the k local measurements,0.176837372496923,-1.4330887900098115,2.122531782214574
+3,AFT P50 + study offset,Training mean + shrunken local mean,0.47620520427778956,-1.0271674791660428,2.2767439587835394
+3,AFT P50 + shrunken study offset,Mean of the k local measurements,-0.6477607249358908,-1.8373236085370797,0.6949653911081254
+3,AFT P50 + shrunken study offset,Training mean + shrunken local mean,-0.3483928931550242,-1.3993345639220138,0.8147533108572554
+3,AFT mean + shrunken study offset,Mean of the k local measurements,-0.7748453346900153,-1.98111230251377,0.5361711161075191
+3,AFT mean + shrunken study offset,Training mean + shrunken local mean,-0.4754775029091487,-1.5312081504012105,0.6761439850845254
+3,AFT mean + study offset,Mean of the k local measurements,0.4582884800421372,-1.173864991414991,2.377620722849803
+3,AFT mean + study offset,Training mean + shrunken local mean,0.7576563118230037,-0.774789616435342,2.5441130306336746
+4,AFT P50 + study offset,Mean of the k local measurements,0.1807685930201277,-1.360273702692189,2.065976896100216
+4,AFT P50 + study offset,Training mean + shrunken local mean,0.31479280541135957,-1.1224992230879536,2.0621891926720353
+4,AFT P50 + shrunken study offset,Mean of the k local measurements,-0.4133031275834007,-1.599621295283454,0.9501820877002995
+4,AFT P50 + shrunken study offset,Training mean + shrunken local mean,-0.27927891519216885,-1.3614490493370937,0.94616942302469
+4,AFT mean + shrunken study offset,Mean of the k local measurements,-0.524453204568248,-1.753522349280708,0.8588780184872961
+4,AFT mean + shrunken study offset,Training mean + shrunken local mean,-0.3904289921770161,-1.493486501136918,0.8532896963291365
+4,AFT mean + study offset,Mean of the k local measurements,0.40110248190481634,-1.1876891617171301,2.303643390831584
+4,AFT mean + study offset,Training mean + shrunken local mean,0.5351266942960482,-0.9617303427393641,2.3114779191796986
+5,AFT P50 + study offset,Mean of the k local measurements,0.20109308946937965,-1.3084187864166028,2.0391846215408553
+5,AFT P50 + study offset,Training mean + shrunken local mean,0.26177894159370396,-1.174014550426029,1.996074598117927
+5,AFT P50 + shrunken study offset,Mean of the k local measurements,-0.274614204338711,-1.4767230779029448,1.1125593447849793
+5,AFT P50 + shrunken study offset,Training mean + shrunken local mean,-0.21392835221438666,-1.3318455959616178,1.0719359206368453
+5,AFT mean + shrunken study offset,Mean of the k local measurements,-0.3658361753545698,-1.6208425376449667,1.0623211028029338
+5,AFT mean + shrunken study offset,Training mean + shrunken local mean,-0.3051503232302455,-1.469414464986089,1.0251944381721148
+5,AFT mean + study offset,Mean of the k local measurements,0.38743923672436686,-1.197042017081277,2.276126502793449
+5,AFT mean + study offset,Training mean + shrunken local mean,0.4481250888486912,-1.0604471580236974,2.239697155632672

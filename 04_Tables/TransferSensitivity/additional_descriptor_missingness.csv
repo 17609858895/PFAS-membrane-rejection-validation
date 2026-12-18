@@ -1,0 +1,10 @@
+﻿column,missing_rows,missing_pct,distinct
+zp_mV,230,9.488448844884488,96
+wca_º,75,3.094059405940594,124
+tmp_bar,242,9.983498349834983,87
+total_partial_charge,0,0.0,11
+tpsa_Å2,0,0.0,10
+polarizability_Å3,0,0.0,36
+logP,48,1.9801980198019802,31
+fn,26,1.0726072607260726,4
+mem_class,0,0.0,2

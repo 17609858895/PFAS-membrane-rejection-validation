@@ -1,0 +1,77 @@
+﻿dataset,predictor,reference,metric,bootstrap_median_difference,q025,q975,fraction_draws_better,draws,resampling_unit
+P2424,"Conservative AFT, 13 features (145 rounds)",Training-fold exact-row mean,R2,0.005161551198225145,-0.28193929620129893,0.2508119737325008,0.5138,5000,study; fitted predictions held fixed
+P2424,"Conservative AFT, 13 features (145 rounds)",Training-fold exact-row mean,RMSE (pp),-0.02533606180053738,-1.359913760248598,1.2998508621927063,0.5138,5000,study; fitted predictions held fixed
+P2424,"Conservative AFT, 13 features (145 rounds)",Training-fold exact-row mean,MAE (pp),-1.0503127879816203,-2.3551353581874057,0.5162122826570075,0.9094,5000,study; fitted predictions held fixed
+P2424,"Conservative AFT, 13 features (145 rounds)",Training-fold exact-row mean,Within-study C,0.14032280522830767,0.08596858184945498,0.1879213643354271,1.0,5000,study; fitted predictions held fixed
+P2424,"Linear censored-normal (Tobit), 13 features",Training-fold exact-row mean,R2,-0.16448488759143132,-0.4220447264324659,0.04225669404737687,0.0584,5000,study; fitted predictions held fixed
+P2424,"Linear censored-normal (Tobit), 13 features",Training-fold exact-row mean,RMSE (pp),0.8032326219410582,-0.2087464494329968,1.8984344144176089,0.0584,5000,study; fitted predictions held fixed
+P2424,"Linear censored-normal (Tobit), 13 features",Training-fold exact-row mean,MAE (pp),-0.6574660612834773,-1.8619505766672144,0.5461510593340617,0.8668,5000,study; fitted predictions held fixed
+P2424,"Linear censored-normal (Tobit), 13 features",Training-fold exact-row mean,Within-study C,0.13157061125268815,0.08448117935782498,0.1767577388933876,1.0,5000,study; fitted predictions held fixed
+P2424,Physical censored-normal: log volume + log permeance,Training-fold exact-row mean,R2,-0.24624429676455972,-0.4994542111752137,-0.026144672125550154,0.0118,5000,study; fitted predictions held fixed
+P2424,Physical censored-normal: log volume + log permeance,Training-fold exact-row mean,RMSE (pp),1.1817646006865026,0.12055505345832962,2.2688039094653827,0.0118,5000,study; fitted predictions held fixed
+P2424,Physical censored-normal: log volume + log permeance,Training-fold exact-row mean,MAE (pp),-0.4109458966034425,-1.8524218181948358,1.2178211455626602,0.6994,5000,study; fitted predictions held fixed
+P2424,Physical censored-normal: log volume + log permeance,Training-fold exact-row mean,Within-study C,0.12463632937590988,0.08398748133729891,0.1634395932118283,1.0,5000,study; fitted predictions held fixed
+P2424,Physical censored-normal: + RO indicator,Training-fold exact-row mean,R2,-0.2324904831651714,-0.45186278267019353,-0.02835700687192189,0.0118,5000,study; fitted predictions held fixed
+P2424,Physical censored-normal: + RO indicator,Training-fold exact-row mean,RMSE (pp),1.122188316374042,0.12375510093740619,2.0911828156372225,0.0118,5000,study; fitted predictions held fixed
+P2424,Physical censored-normal: + RO indicator,Training-fold exact-row mean,MAE (pp),-0.45626369250318977,-1.7746557006880173,1.02294609446144,0.736,5000,study; fitted predictions held fixed
+P2424,Physical censored-normal: + RO indicator,Training-fold exact-row mean,Within-study C,0.11433652638821676,0.07248574505154415,0.15409263538097695,1.0,5000,study; fitted predictions held fixed
+P2424,2-feature AFT (PFAS volume + water permeance),Training-fold exact-row mean,R2,-0.17248378362943495,-0.42589483631342234,0.029051670960652295,0.0498,5000,study; fitted predictions held fixed
+P2424,2-feature AFT (PFAS volume + water permeance),Training-fold exact-row mean,RMSE (pp),0.8417868819257093,-0.13989836603643324,1.9331958143206232,0.0498,5000,study; fitted predictions held fixed
+P2424,2-feature AFT (PFAS volume + water permeance),Training-fold exact-row mean,MAE (pp),-0.36929394100451285,-1.5688499336086028,1.119156820390267,0.6998,5000,study; fitted predictions held fixed
+P2424,2-feature AFT (PFAS volume + water permeance),Training-fold exact-row mean,Within-study C,0.08928424116258507,0.046600914248303586,0.13050251526711548,1.0,5000,study; fitted predictions held fixed
+P2424,Empirical AFT (logP + PFAS volume),Training-fold exact-row mean,R2,-0.3093835676292045,-0.5163857446720957,-0.1253581902981971,0.0004,5000,study; fitted predictions held fixed
+P2424,Empirical AFT (logP + PFAS volume),Training-fold exact-row mean,RMSE (pp),1.4708927216060665,0.5559883946536303,2.3510820268875148,0.0004,5000,study; fitted predictions held fixed
+P2424,Empirical AFT (logP + PFAS volume),Training-fold exact-row mean,MAE (pp),-0.025166598437130983,-1.2787316304944045,1.4020667111204514,0.5124,5000,study; fitted predictions held fixed
+P2424,Empirical AFT (logP + PFAS volume),Training-fold exact-row mean,Within-study C,0.057158186034519914,0.027717713057241345,0.0887313609274016,1.0,5000,study; fitted predictions held fixed
+P2424,"PFAS-specific training mean (shrunk, k = 5)",Training-fold exact-row mean,R2,0.016448030781365697,-0.13145038161075334,0.1259794492948922,0.5916,5000,study; fitted predictions held fixed
+P2424,"PFAS-specific training mean (shrunk, k = 5)",Training-fold exact-row mean,RMSE (pp),-0.082890006489313,-0.6740919463790301,0.6111518218380572,0.5916,5000,study; fitted predictions held fixed
+P2424,"PFAS-specific training mean (shrunk, k = 5)",Training-fold exact-row mean,MAE (pp),-0.1610890435726744,-0.7175543342386297,0.43782730801164466,0.701,5000,study; fitted predictions held fixed
+P2424,"PFAS-specific training mean (shrunk, k = 5)",Training-fold exact-row mean,Within-study C,0.06595488613412545,0.03915389277282575,0.09744485873961643,1.0,5000,study; fitted predictions held fixed
+P2424,"Membrane-specific training mean (shrunk, k = 5)",Training-fold exact-row mean,R2,0.0633252354451952,0.0006499154280535825,0.15242874186338684,0.976,5000,study; fitted predictions held fixed
+P2424,"Membrane-specific training mean (shrunk, k = 5)",Training-fold exact-row mean,RMSE (pp),-0.3252623939524808,-0.7344532776316541,-0.0033664969340514296,0.976,5000,study; fitted predictions held fixed
+P2424,"Membrane-specific training mean (shrunk, k = 5)",Training-fold exact-row mean,MAE (pp),-0.5797268848642885,-1.1615942788772986,-0.06298864550154042,0.9864,5000,study; fitted predictions held fixed
+P2424,"Membrane-specific training mean (shrunk, k = 5)",Training-fold exact-row mean,Within-study C,0.035328945783703644,0.011379173193239363,0.06255343557490409,0.9974,5000,study; fitted predictions held fixed
+P2424,Training-fold exact-row median,Training-fold exact-row mean,R2,-0.11738619871069278,-0.24057540899883484,0.029185147444123302,0.0574,5000,study; fitted predictions held fixed
+P2424,Training-fold exact-row median,Training-fold exact-row mean,RMSE (pp),0.579785225883616,-0.13312457763912003,1.1799592403609451,0.0574,5000,study; fitted predictions held fixed
+P2424,Training-fold exact-row median,Training-fold exact-row mean,MAE (pp),-0.3196723187753596,-1.1616973401602095,0.6031175942074338,0.7604,5000,study; fitted predictions held fixed
+P2424,Training-fold exact-row median,Training-fold exact-row mean,Within-study C,0.0,0.0,0.0,0.0,5000,study; fitted predictions held fixed
+P2424,Grouped-nested AFT (12 candidates; inner GroupKFold by study),Training-fold exact-row mean,R2,-0.021122459263067106,-0.30352064278647567,0.2355313729818237,0.4384,5000,study; fitted predictions held fixed
+P2424,Grouped-nested AFT (12 candidates; inner GroupKFold by study),Training-fold exact-row mean,RMSE (pp),0.10514509171001318,-1.2477220968785079,1.4201702535381644,0.4384,5000,study; fitted predictions held fixed
+P2424,Grouped-nested AFT (12 candidates; inner GroupKFold by study),Training-fold exact-row mean,MAE (pp),-0.9194652445674016,-2.24303684053453,0.6204965794318367,0.8854,5000,study; fitted predictions held fixed
+P2424,Grouped-nested AFT (12 candidates; inner GroupKFold by study),Training-fold exact-row mean,Within-study C,0.13198779437412436,0.07942470380742694,0.1804936929563546,1.0,5000,study; fitted predictions held fixed
+U2487,"Conservative AFT, 13 features (145 rounds)",Training-fold exact-row mean,R2,0.027495122257864824,-0.17411790417106202,0.21182345906849995,0.6068,5000,study; fitted predictions held fixed
+U2487,"Conservative AFT, 13 features (145 rounds)",Training-fold exact-row mean,RMSE (pp),-0.19072635656435022,-1.4547366625762916,1.1205920998375598,0.6068,5000,study; fitted predictions held fixed
+U2487,"Conservative AFT, 13 features (145 rounds)",Training-fold exact-row mean,MAE (pp),-1.3522136843278698,-2.8876152981413137,0.46174395580668437,0.9308,5000,study; fitted predictions held fixed
+U2487,"Conservative AFT, 13 features (145 rounds)",Training-fold exact-row mean,Within-study C,0.13749750490350887,0.08075288785400928,0.18829319960849708,1.0,5000,study; fitted predictions held fixed
+U2487,"Linear censored-normal (Tobit), 13 features",Training-fold exact-row mean,R2,-0.027728809223949713,-0.21741123404956794,0.1687898667553821,0.3884,5000,study; fitted predictions held fixed
+U2487,"Linear censored-normal (Tobit), 13 features",Training-fold exact-row mean,RMSE (pp),0.1840620737804084,-1.192275309608242,1.3589137327804746,0.3884,5000,study; fitted predictions held fixed
+U2487,"Linear censored-normal (Tobit), 13 features",Training-fold exact-row mean,MAE (pp),-1.242946440157347,-2.686473496621499,0.27927579190934654,0.9504,5000,study; fitted predictions held fixed
+U2487,"Linear censored-normal (Tobit), 13 features",Training-fold exact-row mean,Within-study C,0.14756252747293452,0.09558843997606893,0.19418806646509837,1.0,5000,study; fitted predictions held fixed
+U2487,Physical censored-normal: log volume + log permeance,Training-fold exact-row mean,R2,-0.10962209566432846,-0.3129108031616508,0.0650210765975762,0.1078,5000,study; fitted predictions held fixed
+U2487,Physical censored-normal: log volume + log permeance,Training-fold exact-row mean,RMSE (pp),0.7278042186426026,-0.4322813528367407,1.9378182601360887,0.1078,5000,study; fitted predictions held fixed
+U2487,Physical censored-normal: log volume + log permeance,Training-fold exact-row mean,MAE (pp),-1.0337231036266679,-2.6901729200528637,0.8879517613493686,0.863,5000,study; fitted predictions held fixed
+U2487,Physical censored-normal: log volume + log permeance,Training-fold exact-row mean,Within-study C,0.13132768206857948,0.08950266195306908,0.1721822717901185,1.0,5000,study; fitted predictions held fixed
+U2487,Physical censored-normal: + RO indicator,Training-fold exact-row mean,R2,-0.14751041431396106,-0.3159446999755686,0.0086077073338658,0.0306,5000,study; fitted predictions held fixed
+U2487,Physical censored-normal: + RO indicator,Training-fold exact-row mean,RMSE (pp),0.9760637967643193,-0.04816381164642119,1.9942136580842147,0.0306,5000,study; fitted predictions held fixed
+U2487,Physical censored-normal: + RO indicator,Training-fold exact-row mean,MAE (pp),-0.9967632188514601,-2.5127799175383276,0.7733065250026419,0.8724,5000,study; fitted predictions held fixed
+U2487,Physical censored-normal: + RO indicator,Training-fold exact-row mean,Within-study C,0.13402736287497938,0.0916323375334683,0.17457199531925724,1.0,5000,study; fitted predictions held fixed
+U2487,2-feature AFT (PFAS volume + water permeance),Training-fold exact-row mean,R2,-0.02126591422449875,-0.23065001250736705,0.15960688243849894,0.415,5000,study; fitted predictions held fixed
+U2487,2-feature AFT (PFAS volume + water permeance),Training-fold exact-row mean,RMSE (pp),0.14638273665817625,-1.0885223982196948,1.4535572897959717,0.415,5000,study; fitted predictions held fixed
+U2487,2-feature AFT (PFAS volume + water permeance),Training-fold exact-row mean,MAE (pp),-1.1956969131446513,-2.6583706338187367,0.635527713272984,0.9056,5000,study; fitted predictions held fixed
+U2487,2-feature AFT (PFAS volume + water permeance),Training-fold exact-row mean,Within-study C,0.07765743384066408,0.034602294644200435,0.1204754510909958,1.0,5000,study; fitted predictions held fixed
+U2487,Empirical AFT (logP + PFAS volume),Training-fold exact-row mean,R2,-0.2167625780112754,-0.36733368194793997,-0.07220954260225586,0.0032,5000,study; fitted predictions held fixed
+U2487,Empirical AFT (logP + PFAS volume),Training-fold exact-row mean,RMSE (pp),1.4032778410424065,0.42413672919937234,2.3092919710940696,0.0032,5000,study; fitted predictions held fixed
+U2487,Empirical AFT (logP + PFAS volume),Training-fold exact-row mean,MAE (pp),-0.5208099336193284,-1.983421850810251,1.1829946284658865,0.7308,5000,study; fitted predictions held fixed
+U2487,Empirical AFT (logP + PFAS volume),Training-fold exact-row mean,Within-study C,0.06393130508396414,0.03291315724074748,0.09683816273376154,1.0,5000,study; fitted predictions held fixed
+U2487,"PFAS-specific training mean (shrunk, k = 5)",Training-fold exact-row mean,R2,0.04242019729226487,-0.06441283789323844,0.12780349123148274,0.7938,5000,study; fitted predictions held fixed
+U2487,"PFAS-specific training mean (shrunk, k = 5)",Training-fold exact-row mean,RMSE (pp),-0.29238193417173,-0.9011072689933688,0.39780206257270956,0.7938,5000,study; fitted predictions held fixed
+U2487,"PFAS-specific training mean (shrunk, k = 5)",Training-fold exact-row mean,MAE (pp),-0.23433760354437272,-0.9309087155084932,0.49839408845473754,0.7354,5000,study; fitted predictions held fixed
+U2487,"PFAS-specific training mean (shrunk, k = 5)",Training-fold exact-row mean,Within-study C,0.07752454941300083,0.04867195441960207,0.10975620693555634,1.0,5000,study; fitted predictions held fixed
+U2487,"Membrane-specific training mean (shrunk, k = 5)",Training-fold exact-row mean,R2,0.0697241505291536,0.018446858120948706,0.15288642880947162,0.9966,5000,study; fitted predictions held fixed
+U2487,"Membrane-specific training mean (shrunk, k = 5)",Training-fold exact-row mean,RMSE (pp),-0.48304980342913684,-0.9473873882533463,-0.12388111713458329,0.9966,5000,study; fitted predictions held fixed
+U2487,"Membrane-specific training mean (shrunk, k = 5)",Training-fold exact-row mean,MAE (pp),-0.9656523799162846,-1.7809779213651895,-0.22622922099079443,0.9952,5000,study; fitted predictions held fixed
+U2487,"Membrane-specific training mean (shrunk, k = 5)",Training-fold exact-row mean,Within-study C,0.04056031519580001,0.015909034243831638,0.06811943001895104,0.999,5000,study; fitted predictions held fixed
+U2487,Training-fold exact-row median,Training-fold exact-row mean,R2,-0.11148103878245841,-0.21275366603576742,0.010149926416492152,0.033,5000,study; fitted predictions held fixed
+U2487,Training-fold exact-row median,Training-fold exact-row mean,RMSE (pp),0.7413916607583628,-0.05663706522604965,1.3971327556923787,0.033,5000,study; fitted predictions held fixed
+U2487,Training-fold exact-row median,Training-fold exact-row mean,MAE (pp),-0.6158710696038989,-1.6456866045207363,0.5257768869018954,0.8596,5000,study; fitted predictions held fixed
+U2487,Training-fold exact-row median,Training-fold exact-row mean,Within-study C,0.0,0.0,0.0,0.0,5000,study; fitted predictions held fixed

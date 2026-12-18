@@ -1,0 +1,5 @@
+﻿design,missing_values_must_match_pct,after_training_fold_median_imputation_pct
+Cluster-stratified 85:15 x12,14.78937728937729,15.77380952380952
+Row-random 85:15 x12,14.560439560439558,15.636446886446883
+10-fold cluster-stratified,15.550454035302518,16.62262354181546
+10-fold row-random,15.71778389960208,16.79080365949053

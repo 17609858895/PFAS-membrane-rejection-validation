@@ -3,9 +3,9 @@
 Writes (under ``$PFAS_OUTPUT_ROOT``, default the repository root):
 
 * ``requirements-lock.txt`` - exact versions of every imported distribution and its dependencies.
-* ``04_Tables/Round2/R2_P01_data_dictionary.csv`` - predictors and identifiers: source, unit,
+* ``04_Tables/DesignsAndDiagnostics/P01_data_dictionary.csv`` - predictors and identifiers: source, unit,
   transformation, missingness, imputation rule and pipeline stage.
-* ``04_Tables/Round2/R2_P02_display_item_provenance.csv`` - dataset label, splitter, folds, seeds,
+* ``04_Tables/DesignsAndDiagnostics/P02_display_item_provenance.csv`` - dataset label, splitter, folds, seeds,
   features, loss, hyperparameter source, post-processing and result files for each table/figure.
 * ``reproducibility_manifest.csv`` - every generated file with its generating script and SHA-256.
 * ``verification_against_committed.csv`` (with ``--compare-to``) - regenerated versus committed tables.
@@ -98,6 +98,7 @@ def data_dictionary() -> pd.DataFrame:
         ("Eligibility", "mem_class", "Membrane class (NF, RO, UF, missing)", "-", "NF/RO rule"),
         ("Temporal split", "ref_year", "Publication year", "year", "<= 2023 training; 2024-2025 test"),
         ("Stratification", "feed_type", "Feed matrix (pure water, synthetic 'Lab', real 'Raw')", "-", "relabelled for display"),
+        ("Baseline predictor (empirical AFT only)", "logP", "Base-10 logarithm of the octanol-water partition coefficient (logKow); PFAS descriptor supplied in the source workbook, computed by the source authors with Chemicalize (ChemAxon Marvin); one value per PFAS identity", "dimensionless", "none; missing values routed natively by XGBoost"),
         ("Stratification", "carbons", "Number of backbone carbons", "-", "binned C<=3, C4-5, C6-7, C>=8 for display"),
     ]
     for role, col, src, unit, tr in others:
@@ -105,7 +106,7 @@ def data_dictionary() -> pd.DataFrame:
                      "missing_n_P2424": int(df[col].isna().sum()), "pipeline_stage": "row-wise before splitting",
                      "created_or_modified_by_this_study": "derived columns only"})
     out = pd.DataFrame(rows)
-    path = OUTPUT_ROOT / "04_Tables" / "Round2" / "R2_P01_data_dictionary.csv"
+    path = OUTPUT_ROOT / "04_Tables" / "DesignsAndDiagnostics" / "P01_data_dictionary.csv"
     path.parent.mkdir(parents=True, exist_ok=True)
     out.to_csv(path, index=False, encoding="utf-8-sig")
     return out
@@ -113,55 +114,64 @@ def data_dictionary() -> pd.DataFrame:
 
 PROVENANCE = [
     # item, dataset, splitter / design, folds or fits, seeds, features, loss & hyperparameter source, post-processing, script, result files
-    ("Figure 1", "-", "Schematic workflow (not generated from data)", "-", "-", "-", "-", "-", "drawn by the authors", "03_Figures/PFAS_claim_matched_validation_workflow_*"),
-    ("Figure 2", "W2517 / P2424 / A2353", "Descriptive (no model)", "-", "-", "-", "-", "counts on all rows", "generate_pfas_paper_figures.py", "03_Figures/Fig01_*; 04_Tables/dataset_flow.csv"),
-    ("Figure 3; Table S6; Table S14", "P2424", "GroupShuffleSplit(test 0.20) -> 13 untouched studies; familiar rows train_test_split(0.15)", "1 fixed split", "split 20260816; familiar 20260836; selection KFold(3) 20260817; fit 20261716",
-     "13 predictors", "normal AFT; d6_c1 chosen among 12 candidates by row-random 3-fold CV (Fig. 3); conservative and d6_c1 both shown in Table S6", "P50 back-transform; exact-row metrics",
-     "audit_disjoint_high_accuracy_claim.py; generate_disjoint_transfer_fig2.py; run_major_revision_robustness.py", "99_Working_Files/high_accuracy_claim_audit/disjoint_claim_audit.json; 04_Tables/Revision/Table_R3_02*, R3_03*, R3_04*"),
-    ("Figure 4", "P2424", "10-fold GroupKFold by study (deterministic)", "10", "700 + fold", "13 predictors",
-     "normal AFT (conservative, 145 rounds) vs squared-error XGBoost (lower bounds as exact; censored excluded); fixed a priori", "P50, logistic-normal mean, P90",
-     "generate_pfas_paper_figures.py; run_reviewer_requested_checks.py", "04_Tables/censoring_model_*.csv; study_mean_residuals.csv; reviewer_m6_m7_retransformation_and_bounds.csv"),
-    ("Figure 5; Table S11", "P2424", "10-fold GroupKFold outer; calibration studies inside outer training fold", "10",
+    ("Fig. S10", "-", "Schematic workflow (not generated from data)", "-", "-", "-", "-", "-", "drawn by the authors", "-"),
+    ("Figure 1", "W2517 / P2424 / A2353", "Descriptive (no model)", "-", "-", "-", "-", "counts on all rows", "generate_pfas_paper_figures.py", "03_Figures/Fig01_*; 04_Tables/dataset_flow.csv"),
+    ("Figure 2; Table S6; Table S14", "P2424", "GroupShuffleSplit(test 0.20) -> 13 untouched studies; familiar rows train_test_split(0.15)", "1 fixed split", "split 20260816; familiar 20260836; selection KFold(3) 20260817; fit 20261716",
+     "13 predictors", "normal AFT; d6_c1 chosen among 12 candidates by row-random 3-fold CV (Fig. 2); conservative and d6_c1 both shown in Table S6", "P50 back-transform; exact-row metrics",
+     "run_fixed_study_holdout.py; draw_fixed_study_holdout.py; run_partitions_threshold_bootstrap_intervals.py", "99_Working_Files/high_accuracy_claim_audit/disjoint_claim_audit.json; 04_Tables/Robustness/Table_R3_02*, R3_03*, R3_04*"),
+    ("Figure 3", "P2424", "10-fold GroupKFold by study (deterministic)", "10", "700 + fold", "13 predictors",
+     "normal AFT (conservative, 145 rounds) vs squared-error XGBoost (lower bounds as exact; censored excluded); settings fixed by hand", "P50, logistic-normal mean, P90",
+     "generate_pfas_paper_figures.py; run_baselines_retransformation_temporal_controls.py", "04_Tables/censoring_model_*.csv; study_mean_residuals.csv; retransformation_and_bounds.csv"),
+    ("Figure 4; Table S11", "P2424", "10-fold GroupKFold outer; calibration studies inside outer training fold", "10",
      "rng 20260717 (row scores); 20260831+60000 (study scores)", "13 predictors", "conservative AFT, 105 rounds x 8 bootstrap models (row) or 130 x 12 (study)",
-     "clip 0.50-1.00 (row) or 0-1 and 0.50-1.00 (study); empirical coverage", "generate_pfas_paper_figures.py; run_major_revision_robustness.py",
-     "04_Tables/group_conformal_*.csv; Revision/Table_R3_12*, R3_13*"),
-    ("Figure 6", "P2424", "Leave-one-study-out", "61", "500 + fold", "13 predictors (kNN: median-imputed, standardised in training fold)",
+     "clip 0.50-1.00 (row) or 0-1 and 0.50-1.00 (study); empirical coverage", "generate_pfas_paper_figures.py; run_partitions_threshold_bootstrap_intervals.py",
+     "04_Tables/group_conformal_*.csv; Robustness/Table_R3_12*, R3_13*"),
+    ("Figure 5a,b; Fig. S9", "P2424", "Leave-one-study-out", "61", "500 + fold", "13 predictors (kNN: median-imputed, standardised in training fold)",
      "conservative AFT, 115 rounds", "pooled retrospective P90 threshold (display); training-only fold thresholds in Table S24",
-     "generate_pfas_paper_figures.py; run_major_revision_robustness.py; run_round2_revision_analyses.py", "Revision/Table_R2_04*; Round2/R2_I0*"),
-    ("Figure 7a", "P2424", "Leave-one-study-out; exact rows aggregated over folds (n = 2,117)", "61", "500 + fold", "13 predictors", "conservative AFT, 115 rounds", "MAE by chain group x matrix, rejection scale", "generate_pfas_paper_figures.py", "03_Figures/Fig06_*"),
-    ("Figure 7b-e", "P2424", "5-fold GroupKFold by study (deterministic)", "5", "1200 + fold", "13 predictors", "conservative AFT, 150 rounds",
+     "generate_pfas_paper_figures.py; draw_transfer_sensitivity_figures.py; run_partitions_threshold_bootstrap_intervals.py", "applicability_distance_error_exact_rows.csv; Robustness/Table_R2_04*; DesignsAndDiagnostics/I0*"),
+    ("Figure 5c; Table S34", "P2424 (47 studies with >= 10 exact rows)", "10-fold GroupKFold predictions; k = 1-5 random calibration rows per held-out study", "10 fits; 500 draws per study", "700 + fold; draws and bootstrap 20261219",
+     "13 predictors", "conservative AFT, 145 rounds", "logit-scale study offset, raw and variance-ratio shrunken; RMSE on the rows outside the five drawn", "run_transfer_sensitivity_analyses.py; draw_transfer_sensitivity_figures.py", "TransferSensitivity/local_calibration_*"),
+    ("Figure 6a", "P2424", "Leave-one-study-out; exact rows with a reported chain length, aggregated over folds", "61", "500 + fold", "13 predictors", "conservative AFT, 115 rounds", "MAE by chain group x matrix, rejection scale", "generate_pfas_paper_figures.py", "03_Figures/Fig06_*"),
+    ("Figure 6b-e", "P2424", "5-fold GroupKFold by study (deterministic)", "5", "1200 + fold", "13 predictors", "conservative AFT, 150 rounds",
      "SHAP on the margin (log odds) of test rows; ALE on rejection scale in training rows, 15 quantile bins", "generate_pfas_paper_figures.py", "04_Tables/shap_*.csv"),
-    ("Figure 8; Tables S12, S15", "P2424 exact rows with complete exposure (878/939/766 rows)", "Study-demeaned regression; cross-fitted propensity GroupKFold(5)", "-",
-     "404 (core); 20260814 (Rademacher); 20260831+50000 (Webb)", "exposure + 8 covariates", "OLS (primary); ridge 0-16 (sensitivity)", "back-transform at median logit",
-     "generate_pfas_paper_figures.py; run_reviewer_requested_checks.py; run_major_revision_robustness.py", "within_study_adjusted_associations.csv; monovalent_*; Revision/Table_R1_02*, R3_11*"),
-    ("Figure 9; Fig. S2; Table S26", "P2424", "Publication year <= 2023 vs 2024-2025; 40 size-matched study-grouped controls", "1 + 40", "1600; controls rng 20260814, fit 3600 + k",
-     "13 predictors", "conservative AFT, 180 rounds", "exact-row metrics; add-one tail probabilities", "generate_pfas_paper_figures.py; run_reviewer_requested_checks.py",
-     "publication_year_*.csv; reviewer_m4_size_matched_temporal_control.csv; Round2/R2_J01*"),
+    ("Fig. S8; Fig. S3; Tables S12, S15", "P2424 exact rows with complete exposure (878/939/766 rows)", "Study-demeaned regression; cross-fitted propensity GroupKFold(5)", "-",
+     "404 (propensity, checks); 20260814 (Rademacher); 20260831+50000 (Webb)", "exposure + 8 covariates", "OLS (primary); ridge 0-16 (sensitivity)", "back-transform at median logit",
+     "generate_pfas_paper_figures.py; run_baselines_retransformation_temporal_controls.py; run_partitions_threshold_bootstrap_intervals.py; run_transfer_sensitivity_analyses.py; draw_transfer_sensitivity_figures.py", "TransferSensitivity/within_study_*; monovalent_*; Robustness/Table_R1_02*, R3_11*"),
+    ("Figure 7; Fig. S2; Table S26", "P2424", "Publication year <= 2023 vs 2024-2025; 40 size-matched study-grouped controls", "1 + 40", "1600; controls rng 20260814, fit 3600 + k",
+     "13 predictors", "conservative AFT, 180 rounds", "exact-row metrics; add-one tail probabilities", "generate_pfas_paper_figures.py; run_baselines_retransformation_temporal_controls.py",
+     "publication_year_*.csv; size_matched_temporal_control.csv; DesignsAndDiagnostics/J01*"),
     ("Table 1 (upper block)", "P2424", "Row-random and cluster-stratified 85:15 x 12 (row-averaged); LOSO; LOMO; LOPO; temporal", "12/12/61/112/37/1",
      "110 + repeat; 500 + fold; 1600", "13 predictors", "conservative AFT; 130/130/115/115/115/180 rounds", "mean prediction per tested row; exact-row metrics",
-     "generate_pfas_paper_figures.py; repair_reviewer_consistency_20260905.py", "split_strategy_summary.csv; Consistency_20260905/Table_C01*"),
+     "generate_pfas_paper_figures.py; compute_design_spread_and_within_study_ranking.py", "split_strategy_summary.csv; RankingAndIntervals/Table_C01*"),
     ("Table 1 (lower blocks); Table S20", "P2424, U2487", "KFold(10, shuffle) / StratifiedKFold(10) on k-means labels / GroupKFold(10) / LOSO / LOMO / LOPO / temporal", "10/10/10/61/112/37/1",
      "splits 20261025; fits 20262025 + fit index", "13 predictors", "conservative AFT, 130 rounds for every design", "exact-row metrics; same 2,117 exact rows except temporal",
-     "run_round2_revision_analyses.py", "Round2/R2_D01*, R2_D02*"),
+     "run_designs_tuning_diagnostics.py", "DesignsAndDiagnostics/D01*, D02*"),
     ("Table 2; Tables S10, S21", "P2424, U2487", "10-fold GroupKFold by study (deterministic)", "10", "700 + fold; nested 20261025 + 5000 + 97*fold", "13 predictors or stated subset",
      "conservative AFT 145 rounds; grouped-nested selection among 12 candidates; Tobit models by maximum likelihood", "within-study C averaged over 59 studies; paired study bootstrap 5,000 draws (fixed predictions)",
-     "run_reviewer_requested_checks.py; repair_reviewer_consistency_20260905.py; run_round2_revision_analyses.py", "reviewer_m3_*; Consistency_20260905/Table_C06*, C10*; Round2/R2_F0*, R2_E0*"),
+     "run_baselines_retransformation_temporal_controls.py; compute_design_spread_and_within_study_ranking.py; run_designs_tuning_diagnostics.py", "reviewer_m3_*; RankingAndIntervals/Table_C06*, C10*; DesignsAndDiagnostics/F0*, E0*"),
     ("Tables S2, S3", "P2424", "Descriptive (no model)", "-", "-", "-", "-", "counts; frozen Crossref DOI lookup", "build_supplementary_evidence.py; build_reproducibility_records.py",
-     "Supplementary/Table_S3_study_inventory.csv; Round2/R2_P01_data_dictionary.csv"),
-    ("Table S1", "W2517, R2450, P2424, A2353, S2327, U2487", "Eligibility rules", "-", "-", "-", "-", "row-level reason codes", "run_round2_revision_analyses.py", "Round2/R2_A01*, R2_A02*, R2_A03*"),
-    ("Table S4; Tables S17-S18", "P2424", "Published designs; complete LOSO and 10-fold tables", "-", "as in Table 1 and Table 2", "13 predictors", "conservative AFT", "per-fold exact-row metrics and training-fold mean",
-     "build_supplementary_evidence.py; run_round2_revision_analyses.py", "Supplementary/Table_S1_fold_level_metrics.csv; Round2/R2_B0*"),
+     "Supplementary/Table_S3_study_inventory.csv; DesignsAndDiagnostics/P01_data_dictionary.csv"),
+    ("Table S1", "W2517, R2450, P2424, A2353, S2327, U2487", "Eligibility rules", "-", "-", "-", "-", "row-level reason codes", "run_designs_tuning_diagnostics.py", "DesignsAndDiagnostics/A01*, A02*, A03*"),
+    ("Table S4; Tables S17-S18", "P2424", "Design-specific settings; complete LOSO and 10-fold tables", "-", "as in Table 1 and Table 2", "13 predictors", "conservative AFT", "per-fold exact-row metrics and training-fold mean",
+     "build_supplementary_evidence.py; run_designs_tuning_diagnostics.py", "Supplementary/Table_S1_fold_level_metrics.csv; DesignsAndDiagnostics/B0*"),
     ("Tables S5, S7, S8", "P2424", "Inner GroupKFold(3) on fixed fitting rows; 50 GroupShuffleSplit partitions", "12 candidates; 50", "20260831 (+1000; +10000 + repeat)", "13 predictors", "normal AFT candidates", "empirical partition ranges",
-     "run_major_revision_robustness.py; repair_reviewer_consistency_20260905.py", "Revision/Table_R3_01*, R3_05*-R3_08*; Consistency_20260905/Table_C03*, C04*"),
-    ("Table S9", "P2424, U2487", "10-fold GroupKFold", "10", "700 + fold", "13 predictors", "conservative AFT, 145 rounds", "exact-row metrics", "run_major_revision_robustness.py", "Revision/Table_R3_09*"),
+     "run_partitions_threshold_bootstrap_intervals.py; compute_design_spread_and_within_study_ranking.py", "Robustness/Table_R3_01*, R3_05*-R3_08*; RankingAndIntervals/Table_C03*, C04*"),
+    ("Table S9", "P2424, U2487", "10-fold GroupKFold", "10", "700 + fold", "13 predictors", "conservative AFT, 145 rounds", "exact-row metrics", "run_partitions_threshold_bootstrap_intervals.py", "Robustness/Table_R3_09*"),
     ("Table S16", "A2353", "Original fixed split and study-fold assignments retained", "1; 10", "fit 20261716; 700 + fold; added rows 20260836", "13 predictors", "conservative and d6_c1 without retuning", "exact-row metrics",
      "run_author_rule_sensitivity.py", "AuthorRule/sensitivity_summary.csv"),
-    ("Table S19", "P2424", "All designs above", "-", "-", "-", "-", "share of test rows/entities seen in training", "run_round2_revision_analyses.py", "Round2/R2_C0*"),
-    ("Table S22; Fig. S5", "P2424", "10-fold GroupKFold; inner GroupKFold(3) for scale recalibration", "10 (x3)", "700 + fold; 8000 + 10*fold + k", "13 predictors", "conservative AFT, 145 rounds", "randomized quantile and Cox-Snell residuals; parametric interval coverage",
-     "run_round2_revision_analyses.py", "Round2/R2_G0*"),
-    ("Table S23; Fig. S6", "P2424 exact rows (semi-synthetic censoring)", "10-fold GroupKFold", "10", "700 + fold", "13 predictors", "AFT vs squared-error XGBoost (145 rounds)", "errors against the known values", "run_round2_revision_analyses.py", "Round2/R2_H01*"),
-    ("Table S24; Fig. S7", "P2424", "Leave-one-study-out; training-only thresholds", "61", "500 + fold", "13 predictors", "conservative AFT, 115 rounds", "contingency of flagged vs large-error rows", "run_round2_revision_analyses.py", "Round2/R2_I0*"),
-    ("Table S25", "P2424", "10-fold GroupKFold (weights); entity holdouts", "10; 21 per entity type", "700 + fold; 20261025 + 600 + repeat", "13 predictors", "conservative AFT", "exact-row metrics", "run_round2_revision_analyses.py", "Round2/R2_M0*"),
+    ("Table S19", "P2424", "All designs above", "-", "-", "-", "-", "share of test rows/entities seen in training", "run_designs_tuning_diagnostics.py", "DesignsAndDiagnostics/C0*"),
+    ("Table S22; Fig. S5", "P2424", "10-fold GroupKFold; inner GroupKFold(3) for scale recalibration", "10 (x3)", "700 + fold; 8000 + 10*fold + k", "13 predictors", "conservative AFT, 145 rounds", "randomised quantile and Cox-Snell residuals; parametric interval coverage",
+     "run_designs_tuning_diagnostics.py", "DesignsAndDiagnostics/G0*"),
+    ("Table S23; Fig. S6", "P2424 exact rows (semi-synthetic censoring)", "10-fold GroupKFold", "10", "700 + fold", "13 predictors", "AFT vs squared-error XGBoost (145 rounds)", "errors against the known values; common and study-specific limits", "run_designs_tuning_diagnostics.py; run_transfer_sensitivity_analyses.py", "DesignsAndDiagnostics/H01*; TransferSensitivity/study_specific_limit_*"),
+    ("Table S24; Fig. S7", "P2424", "Leave-one-study-out; training-only thresholds", "61", "500 + fold", "13 predictors", "conservative AFT, 115 rounds", "contingency of flagged vs large-error rows", "run_designs_tuning_diagnostics.py", "DesignsAndDiagnostics/I0*"),
+    ("Table S25", "P2424", "10-fold GroupKFold (weights); entity holdouts", "10; 21 per entity type", "700 + fold; 20261025 + 600 + repeat", "13 predictors", "conservative AFT", "exact-row metrics", "run_designs_tuning_diagnostics.py", "DesignsAndDiagnostics/M0*"),
+    ("Table S28", "P2424, U2487, A2353", "Fixed holdout, harmonised designs and 10-fold GroupKFold scored with P50 and conditional mean", "as in Table 1, Table 2 and Figure 2", "as in Table 1, Table 2 and Figure 2", "13 predictors",
+     "conservative AFT (130 or 145 rounds) and d6_c1", "logistic-normal mean by Gauss-Hermite integration (40 nodes)", "run_transfer_sensitivity_analyses.py; run_baselines_retransformation_temporal_controls.py", "TransferSensitivity/designs_by_prediction_summary.csv; retransformation_and_bounds.csv"),
+    ("Table S29", "P2424, U2487", "10-fold GroupKFold predictions of Table 2", "10", "700 + fold; bootstrap draws of Table S10", "13 predictors or stated subset", "conservative AFT 145 rounds; Tobit models", "paired study bootstrap of within-study and pooled C, 5,000 draws", "run_transfer_sensitivity_analyses.py", "TransferSensitivity/paired_ranking_aft_vs_tobit.csv"),
+    ("Table S30", "P2424 and semi-synthetic sets of Table S23", "10-fold GroupKFold", "10", "700 + fold", "13 predictors", "conservative AFT, 145 rounds", "share of P50 predictions below the bound, by height of the bound", "run_transfer_sensitivity_analyses.py", "TransferSensitivity/bound_violation_by_bound_level.csv"),
+    ("Table S31", "P2424", "Harmonised designs of Table 1", "10/10/61/112/37/1", "fits 20262025 + fit index", "13 predictors", "conservative architecture, 50-250 rounds", "exact-row R2", "run_transfer_sensitivity_analyses.py", "TransferSensitivity/boosting_length_sensitivity.csv"),
+    ("Table S32", "P2424", "Nested GroupKFold(3) selection inside 10-fold row-random and study-blocked designs", "20 outer; 3 inner", "20261025 + 9000 + 97*fold", "13 predictors", "60 regularised configurations x 9 boosting lengths plus the 12 candidates", "exact-row metrics", "run_transfer_sensitivity_analyses.py", "TransferSensitivity/extended_grid_*"),
+    ("Table S33", "P2424", "10-fold row-random, 10-fold study-blocked and leave-one-study-out", "10/10/61", "fits 20262025 + fit index", "13 predictors, or 13 plus additional workbook descriptors", "conservative AFT, 130 rounds", "exact-row metrics; residual ICC", "run_transfer_sensitivity_analyses.py", "TransferSensitivity/preprint_exclusion.csv, additional_descriptor_*"),
 ]
 
 
@@ -169,24 +179,27 @@ def provenance_table() -> pd.DataFrame:
     cols = ["display_item", "dataset_label", "splitter_or_design", "folds_or_fits", "random_seeds", "features", "loss_and_hyperparameter_source",
             "post_processing", "generating_scripts", "result_files"]
     out = pd.DataFrame(PROVENANCE, columns=cols)
-    path = OUTPUT_ROOT / "04_Tables" / "Round2" / "R2_P02_display_item_provenance.csv"
+    path = OUTPUT_ROOT / "04_Tables" / "DesignsAndDiagnostics" / "P02_display_item_provenance.csv"
     out.to_csv(path, index=False, encoding="utf-8-sig")
     return out
 
 
 def generating_script(rel: str) -> str:
     rules = [
-        ("04_Tables/Round2/R2_P", "build_reproducibility_records.py"), ("04_Tables/Round2/", "run_round2_revision_analyses.py"),
-        ("04_Tables/AuthorRule/", "run_author_rule_sensitivity.py"), ("04_Tables/Revision/", "run_major_revision_robustness.py"),
-        ("04_Tables/Consistency_20260905/", "repair_reviewer_consistency_20260905.py"), ("04_Tables/Supplementary/", "build_supplementary_evidence.py"),
-        ("04_Tables/reviewer_m", "run_reviewer_requested_checks.py"), ("04_Tables/", "generate_pfas_paper_figures.py"),
-        ("03_Figures/Fig02_", "generate_disjoint_transfer_fig2.py"),
-        ("03_Figures/Supplementary/FigS05_AFT", "draw_round2_supplementary_figures.py"),
-        ("03_Figures/Supplementary/FigS06_Censoring", "draw_round2_supplementary_figures.py"),
-        ("03_Figures/Supplementary/FigS07_Out", "draw_round2_supplementary_figures.py"),
+        ("04_Tables/DesignsAndDiagnostics/R2_P", "build_reproducibility_records.py"), ("04_Tables/DesignsAndDiagnostics/", "run_designs_tuning_diagnostics.py"),
+        ("04_Tables/AuthorRule/", "run_author_rule_sensitivity.py"), ("04_Tables/Robustness/", "run_partitions_threshold_bootstrap_intervals.py"),
+        ("04_Tables/RankingAndIntervals/", "compute_design_spread_and_within_study_ranking.py"), ("04_Tables/Supplementary/", "build_supplementary_evidence.py"),
+        *[("04_Tables/" + n, "run_baselines_retransformation_temporal_controls.py") for n in ("claim_matched", "study_blocked_baselines", "size_matched", "clipping", "retransformation", "ridge", "within_study_ols", "conformal_unit", "duplicate_response")],
+        ("04_Tables/TransferSensitivity/", "run_transfer_sensitivity_analyses.py"), ("04_Tables/", "generate_pfas_paper_figures.py"),
+        ("03_Figures/Fig05_", "draw_transfer_sensitivity_figures.py"), ("03_Figures/Supplementary/FigS08_", "draw_transfer_sensitivity_figures.py"),
+        ("03_Figures/Supplementary/FigS09_", "generate_pfas_paper_figures.py"),
+        ("03_Figures/Fig02_", "draw_fixed_study_holdout.py"),
+        ("03_Figures/Supplementary/FigS05_AFT", "draw_diagnostic_figures.py"),
+        ("03_Figures/Supplementary/FigS06_Censoring", "draw_diagnostic_figures.py"),
+        ("03_Figures/Supplementary/FigS07_Out", "draw_diagnostic_figures.py"),
         ("03_Figures/Supplementary/", "build_supplementary_evidence.py"),
-        ("03_Figures/", "generate_pfas_paper_figures.py"), ("99_Working_Files/high_accuracy_claim_audit/", "audit_disjoint_high_accuracy_claim.py"),
-        ("99_Working_Files/major_revision/", "run_major_revision_robustness.py"), ("requirements-lock.txt", "build_reproducibility_records.py"),
+        ("03_Figures/", "generate_pfas_paper_figures.py"), ("99_Working_Files/high_accuracy_claim_audit/", "run_fixed_study_holdout.py"),
+        ("99_Working_Files/definitions/", "run_partitions_threshold_bootstrap_intervals.py"), ("requirements-lock.txt", "build_reproducibility_records.py"),
     ]
     for prefix, script in rules:
         if rel.startswith(prefix):
@@ -201,7 +214,7 @@ def manifest() -> pd.DataFrame:
         for step in json.loads(log_path.read_text(encoding="utf-8"))["steps"]:
             runtimes[Path(step["script"]).name] = step["runtime_seconds"]
     rows = []
-    for sub in ["03_Figures", "04_Tables", "99_Working_Files/high_accuracy_claim_audit", "99_Working_Files/major_revision"]:
+    for sub in ["03_Figures", "04_Tables", "99_Working_Files/high_accuracy_claim_audit", "99_Working_Files/definitions"]:
         base = OUTPUT_ROOT / sub
         if not base.exists():
             continue
@@ -223,7 +236,7 @@ def manifest() -> pd.DataFrame:
 def compare_tables(new_root: Path, old_root: Path) -> pd.DataFrame:
     rows = []
     pairs = [(p, old_root / p.relative_to(new_root)) for p in sorted((new_root / "04_Tables").rglob("*.csv"))]
-    pairs += [(new_root / "99_Working_Files" / "major_revision" / n, old_root / "06_Reviewer_Revision_Results" / n)
+    pairs += [(new_root / "99_Working_Files" / "definitions" / n, old_root / "06_Definitions" / n)
               for n in ["applicability_domain_definition.json", "temporal_control_matching_definition.json"]]
     for new, old in pairs:
         rel = new.relative_to(new_root).as_posix()
@@ -274,7 +287,7 @@ def main() -> None:
         print(ver["status"].value_counts().to_string())
     meta = {"workbook_sha256": sha256(ROOT / "05_Source_Data" / "es6c02287_si_002.xlsx"), "python": platform.python_version(),
             "platform": platform.platform()}
-    (OUTPUT_ROOT / "04_Tables" / "Round2" / "R2_P03_input_checksums.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
+    (OUTPUT_ROOT / "04_Tables" / "DesignsAndDiagnostics" / "P03_input_checksums.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
 
 
 if __name__ == "__main__":
