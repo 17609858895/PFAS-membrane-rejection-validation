@@ -1663,50 +1663,52 @@ def draw_figures(
 
     # Figure 1
     def f1a(ax):
-        labels = ["Raw", "R ≥ 0.50", "NF / RO", "Published"]
-        counts = np.array(
-            [len(raw), int(raw["Rejection"].ge(0.50).sum()), len(df), 2353],
-            dtype=float,
-        )
-        x = np.arange(len(labels))
-        colors = [BLUE, GREEN, TEAL, CORAL]
-        ax.plot(x, counts, color=MUTED, linewidth=1.8, zorder=1)
-        ax.scatter(
-            x,
-            counts,
-            s=92,
-            c=colors,
-            edgecolor=INK,
-            linewidth=0.9,
-            zorder=3,
-        )
-        for xpos, value in zip(x, counts):
+        # Record flow from the source workbook to the primary analysis set (P2424).
+        steps = [
+            ("Raw", len(raw), BLUE),
+            ("R ≥ 0.50", int(raw["Rejection"].ge(0.50).sum()), GREEN),
+            ("Primary NF/RO", len(df), TEAL),
+        ]
+        heights = [0.87, 0.50, 0.13]
+        ax.set_xlim(0, 1)
+        ax.set_ylim(0, 1)
+        ax.set_axis_off()
+        for (label, count, color), ypos in zip(steps, heights):
             ax.text(
-                xpos,
-                value + 12,
-                f"{int(value):,}",
+                0.5,
+                ypos,
+                f"{label}\n{count:,}",
                 ha="center",
-                va="bottom",
-                fontsize=11.2,
+                va="center",
+                fontsize=13.0,
                 fontweight="normal",
                 color=INK,
+                linespacing=1.15,
+                bbox={
+                    "boxstyle": "round,pad=0.35",
+                    "facecolor": "white",
+                    "edgecolor": color,
+                    "linewidth": 1.8,
+                },
             )
-        for i, loss in enumerate(np.diff(counts), start=1):
+        for k in range(2):
+            top, bottom = heights[k] - 0.115, heights[k + 1] + 0.115
+            ax.annotate(
+                "",
+                xy=(0.5, bottom),
+                xytext=(0.5, top),
+                arrowprops={"arrowstyle": "->", "color": MUTED, "linewidth": 1.8},
+            )
             ax.text(
-                i - 0.5,
-                (counts[i - 1] + counts[i]) / 2 - 13,
-                f"−{abs(int(loss))}",
-                ha="center",
-                va="top",
-                fontsize=10.2,
+                0.55,
+                (top + bottom) / 2,
+                f"−{steps[k][1] - steps[k + 1][1]}",
+                ha="left",
+                va="center",
+                fontsize=12.0,
                 fontweight="normal",
-                color=CORAL if i == 3 else MUTED,
+                color=MUTED,
             )
-        clean_axis(ax, None, "Records retained")
-        ax.set_xticks(x, labels, rotation=0, ha="center")
-        ax.set_xlim(-0.35, len(labels) - 0.65)
-        ax.set_ylim(counts.min() - 65, counts.max() + 62)
-        numeric_ticks(ax, x=False, n=5)
 
     def f1b(ax):
         condition_counts = (

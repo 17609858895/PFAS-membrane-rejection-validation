@@ -115,7 +115,7 @@ def data_dictionary() -> pd.DataFrame:
 PROVENANCE = [
     # item, dataset, splitter / design, folds or fits, seeds, features, loss & hyperparameter source, post-processing, script, result files
     ("Fig. S10", "-", "Schematic workflow (not generated from data)", "-", "-", "-", "-", "-", "drawn by the authors", "-"),
-    ("Figure 1", "W2517 / P2424 / A2353", "Descriptive (no model)", "-", "-", "-", "-", "counts on all rows", "generate_pfas_paper_figures.py", "03_Figures/Fig01_*; 04_Tables/dataset_flow.csv"),
+    ("Figure 1", "W2517 / R2450 / P2424", "Descriptive (no model)", "-", "-", "-", "-", "counts on all rows", "generate_pfas_paper_figures.py", "03_Figures/Fig01_*; 04_Tables/dataset_flow.csv"),
     ("Figure 2; Table S6; Table S14", "P2424", "GroupShuffleSplit(test 0.20) -> 13 untouched studies; familiar rows train_test_split(0.15)", "1 fixed split", "split 20260816; familiar 20260836; selection KFold(3) 20260817; fit 20261716",
      "13 predictors", "normal AFT; d6_c1 chosen among 12 candidates by row-random 3-fold CV (Fig. 2); conservative and d6_c1 both shown in Table S6", "P50 back-transform; exact-row metrics",
      "run_fixed_study_holdout.py; draw_fixed_study_holdout.py; run_partitions_threshold_bootstrap_intervals.py", "99_Working_Files/high_accuracy_claim_audit/disjoint_claim_audit.json; 04_Tables/Robustness/Table_R3_02*, R3_03*, R3_04*"),
